@@ -4,14 +4,8 @@ A high-performance, visually stunning developer portfolio featuring an interacti
 
 ## 🖼️ Visual Showcase
 
-| **Glass-Dark Mode** | **Pristine-Light Mode** |
-|:---:|:---:|
-| ![Hero Dark](./public/screenshots/hero-dark.png) | ![Hero Light](./public/screenshots/hero-light.png) |
 
-### 🛠️ Key Modules
-| **Contest Manager** | **Technical Arsenal** |
-|:---:|:---:|
-| ![Contest Manager](./public/screenshots/contest-manager.png) | ![Skills](./public/screenshots/skills.png) |
+![Hero Dark](./public/screenshots/hero-dark.png)
 
 ## ✨ Implementation Deep-Dive
 
