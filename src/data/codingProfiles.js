@@ -5,7 +5,7 @@ export const codingProfiles = [
     username: "@NithishK01",
     url: "https://leetcode.com/u/NithishK01/",
     stats: [
-      { label: "Problems Solved", value: "100+" },
+      { label: "Problems Solved", value: "300+" },
       { label: "Rating", value: "1675+" },
       { label: "Rank", value: "Knight" }
     ],
@@ -14,7 +14,7 @@ export const codingProfiles = [
     glow: "hover:shadow-[0_0_30px_rgba(249,115,22,0.15)]",
     accent: "text-orange-400",
     badge: "#F89F1B",
-    icon: "🔥"
+    icon: ""
   },
   {
     platform: "GitHub",
@@ -30,7 +30,7 @@ export const codingProfiles = [
     glow: "hover:shadow-[0_0_30px_rgba(255,255,255,0.1)]",
     accent: "text-white",
     badge: "#ffffff",
-    icon: "🐙"
+    icon: ""
   },
   {
     platform: "Codeforces",
@@ -46,7 +46,7 @@ export const codingProfiles = [
     glow: "hover:shadow-[0_0_30px_rgba(59,130,246,0.15)]",
     accent: "text-blue-400",
     badge: "#1f8acb",
-    icon: "📊"
+    icon: ""
   },
   {
     platform: "CodeChef",
@@ -62,6 +62,6 @@ export const codingProfiles = [
     glow: "hover:shadow-[0_0_30px_rgba(251,191,36,0.15)]",
     accent: "text-amber-400",
     badge: "#D3841F",
-    icon: "🥘"
+    icon: ""
   }
 ];

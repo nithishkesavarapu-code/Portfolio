@@ -1,6 +1,19 @@
 
 export const experiences = [
   {
+    role: "Software Development Intern",
+    company: "BrainWave World Inc.",
+    location: "Remote",
+    period: "May 2026 – Aug 2026",
+    description: [
+      "Developed REST APIs and rule-based reward calculation workflows covering reward rates, welcome offers, spending caps, and annual fees across 139 Canadian credit cards.",
+      "Automated Excel-based data ingestion into APIs using Node.js, Zoho Catalyst, Stratus, and Zoho Data Store to support production data-processing workflows.",
+      "Performed API-related and application QA, component testing, and cross-browser testing to validate functionality and application reliability.",
+      "Built responsive React interfaces for airPe.ca across mobile, tablet, and desktop layouts, improving frontend performance through image optimization and lazy loading."
+    ],
+    tags: ["React", "Node.js", "REST APIs", "Zoho Catalyst", "Zoho Data Store", "QA Testing"]
+  },
+  {
     role: "SDE Backend Intern",
     company: "Code Inbound LLP",
     location: "Remote",

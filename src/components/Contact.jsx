@@ -6,6 +6,7 @@ const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isHovered, setIsHovered] = useState(false);
   const [status, setStatus] = useState('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -27,11 +28,41 @@ const Contact = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (status === 'error') {
+      setStatus('idle');
+      setErrorMessage('');
+    }
+  };
+
+  const getMailtoHref = () => {
+    const subject = encodeURIComponent(`Portfolio Message from ${formData.name.trim() || 'Visitor'}`);
+    const body = encodeURIComponent(
+      `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`
+    );
+    return `mailto:nithish.kesavarapu@gmail.com?subject=${subject}&body=${body}`;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
+      setStatus('error');
+      setErrorMessage('Please fill in your name, email, and message.');
+      return;
+    }
+
+    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY?.trim();
+    if (!accessKey) {
+      setStatus('error');
+      setErrorMessage('Contact form key (VITE_WEB3FORMS_KEY) is missing in .env. Please email me directly using the link below.');
+      return;
+    }
+
     setStatus('loading');
+    setErrorMessage('');
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -41,25 +72,29 @@ const Contact = () => {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: import.meta.env.VITE_WEB3FORMS_KEY,
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          subject: `New Portfolio Message from ${formData.name}`,
+          access_key: accessKey,
+          name,
+          email,
+          replyto: email,
+          from_name: name,
+          message,
+          subject: `New Portfolio Message from ${name}`,
         }),
       });
 
-      const result = await response.json();
-      if (result.success) {
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.success) {
         setStatus('success');
         setFormData({ name: '', email: '', message: '' });
         setTimeout(() => setStatus('idle'), 5000);
       } else {
         setStatus('error');
+        setErrorMessage(result.message || 'Submission failed. Please try again or email me directly.');
       }
     } catch (error) {
       console.error("Form submission error:", error);
       setStatus('error');
+      setErrorMessage('Network error while sending message. Please try again or email me directly.');
     }
   };
 
@@ -245,13 +280,19 @@ const Contact = () => {
                 )}
                 
                 {status === 'error' && (
-                  <motion.p 
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-rose-400 text-sm text-center font-medium"
+                    className="text-rose-400 text-sm text-center font-medium space-y-2"
                   >
-                    Something went wrong. Please try again or email me directly.
-                  </motion.p>
+                    <p>{errorMessage || 'Something went wrong. Please try again or email me directly.'}</p>
+                    <a
+                      href={getMailtoHref()}
+                      className="inline-block text-cyan-400 hover:text-cyan-300 underline"
+                    >
+                      Open in your email app instead
+                    </a>
+                  </motion.div>
                 )}
               </form>
             </motion.div>

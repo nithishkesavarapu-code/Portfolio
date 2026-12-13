@@ -42,7 +42,7 @@ const About = () => {
             
             <motion.div variants={fadeUp} className="h-full space-y-5 text-gray-300 text-base md:text-lg leading-relaxed font-light bg-black/60 backdrop-blur-md p-6 sm:p-8 md:p-10 rounded-3xl border border-white/10 shadow-2xl relative z-20 flex flex-col justify-center">
               <p>
-                Hi, I'm <span className="text-white font-medium">Nithish Reddy Kesavarapu</span>. I'm a <span className="text-cyan-400 font-medium">Computer Science & Engineering</span> student with a focus on building robust digital experiences.
+                Hi, I'm <span className="text-white font-medium">Kesavarapu Nithish Reddy</span>. I'm a <span className="text-cyan-400 font-medium">Computer Science & Engineering</span> student with a focus on building robust digital experiences.
               </p>
               <p>
                 I'm deeply passionate about Backend Engineering, AI/ML, and Full-Stack Development. My work spans building scalable REST APIs, training machine learning models, and creating real-time web applications that solve meaningful problems.
@@ -64,7 +64,7 @@ const About = () => {
                    whileHover={{ y: -5, scale: 1.02 }} 
                    className="p-6 rounded-2xl backdrop-blur-md bg-black/50 border border-white/10 hover:border-emerald-400/50 hover:bg-black/70 transition-all duration-300 shadow-xl relative z-20"
                  >
-                    <h3 className="text-3xl md:text-4xl font-bold text-emerald-400 mb-2">3x</h3>
+                    <h3 className="text-3xl md:text-4xl font-bold text-emerald-400 mb-2">4x</h3>
                     <p className="text-gray-400 text-sm md:text-base">Internship Experience</p>
                  </motion.div>
                </div>
@@ -83,17 +83,17 @@ const About = () => {
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 text-gray-400 text-sm">
                           <MapPin size={14} className="text-gray-500" />
-                          <span>Indian Institute of Information Technology, Ranchi</span>
+                          <span>Indian Institute of Information Technology Ranchi</span>
                         </div>
                         <div className="flex items-center gap-2 text-gray-400 text-sm">
                           <Calendar size={14} className="text-gray-500" />
-                          <span>2023 — 2027</span>
+                          <span>2023 - 2027</span>
                         </div>
                       </div>
 
                       <div className="mt-5 inline-block px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 backdrop-blur-sm">
                         <p className="text-gray-400 text-[10px] uppercase tracking-widest mb-0.5">Current CGPA</p>
-                        <p className="text-lg font-bold text-white">8.19 / 10.0</p>
+                        <p className="text-lg font-bold text-white">8.20 / 10.0</p>
                       </div>
                     </div>
                   </div>

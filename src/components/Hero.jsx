@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import profileImg from "../assets/Nithish_profile.png";
 import { Settings } from "lucide-react";
@@ -14,21 +14,36 @@ import {
   CartesianGrid,
 } from "recharts";
 
+const FULL_NAME = "Kesavarapu Nithish Reddy";
+const NAME_WORDS = FULL_NAME.split(" ").reduce((acc, word) => {
+  const prev = acc[acc.length - 1];
+  const startIdx = prev ? prev.startIdx + prev.word.length + 1 : 0;
+  acc.push({ word, startIdx });
+  return acc;
+}, []);
+const MATRIX_CHARS = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*+<>";
+
+const ROLES = [
+  "Backend & AI Systems",
+  "Full-Stack Development",
+  "Competitive Programming",
+];
+
 const container = {
   hidden: {},
   show: {
     transition: {
-      staggerChildren: 0.2,
+      staggerChildren: 0.15,
     },
   },
 };
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 60 },
+  hidden: { opacity: 0, y: 40 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.8, ease: "easeOut" },
+    transition: { duration: 0.7, ease: "easeOut" },
   },
 };
 
@@ -63,6 +78,71 @@ const MiniTooltip = ({ active, payload, label }) => {
 
 export default function Hero({ data, onUpdate }) {
   const [showManager, setShowManager] = useState(false);
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [typedRole, setTypedRole] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [matrixChars, setMatrixChars] = useState(() => FULL_NAME.split(""));
+  const [lockedCount, setLockedCount] = useState(0);
+  const matrixIntervalRef = useRef(null);
+
+  const startMatrixDecode = useCallback(() => {
+    if (matrixIntervalRef.current) {
+      clearInterval(matrixIntervalRef.current);
+    }
+
+    let progress = 0;
+
+    matrixIntervalRef.current = setInterval(() => {
+      progress += 0.45;
+      const locked = Math.floor(progress);
+      setLockedCount(locked);
+
+      setMatrixChars(
+        FULL_NAME.split("").map((char, idx) => {
+          if (char === " " || idx < locked) return char;
+          return MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+        })
+      );
+
+      if (locked >= FULL_NAME.length) {
+        clearInterval(matrixIntervalRef.current);
+        matrixIntervalRef.current = null;
+      }
+    }, 35);
+  }, []);
+
+  useEffect(() => {
+    startMatrixDecode();
+    return () => {
+      if (matrixIntervalRef.current) {
+        clearInterval(matrixIntervalRef.current);
+      }
+    };
+  }, [startMatrixDecode]);
+
+  useEffect(() => {
+    const currentRole = ROLES[roleIndex];
+    let timeout;
+
+    if (!isDeleting && typedRole.length < currentRole.length) {
+      timeout = setTimeout(() => {
+        setTypedRole(currentRole.slice(0, typedRole.length + 1));
+      }, 55);
+    } else if (!isDeleting && typedRole.length === currentRole.length) {
+      timeout = setTimeout(() => setIsDeleting(true), 1700);
+    } else if (isDeleting && typedRole.length > 0) {
+      timeout = setTimeout(() => {
+        setTypedRole(currentRole.slice(0, typedRole.length - 1));
+      }, 30);
+    } else {
+      timeout = setTimeout(() => {
+        setIsDeleting(false);
+        setRoleIndex((prev) => (prev + 1) % ROLES.length);
+      }, 250);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [typedRole, isDeleting, roleIndex]);
 
   return (
     <motion.section
@@ -96,14 +176,58 @@ export default function Hero({ data, onUpdate }) {
           <div className="max-w-xl z-10 flex flex-col justify-center text-center lg:text-left">
             <motion.h1
               variants={fadeUp}
-              className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-bold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 pb-2"
+              onMouseEnter={() => {
+                if (!matrixIntervalRef.current) {
+                  setLockedCount(0);
+                  startMatrixDecode();
+                }
+              }}
+              className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-bold leading-tight pb-2 flex flex-wrap justify-center lg:justify-start gap-x-3 sm:gap-x-4 select-none cursor-default"
             >
-              Nithish Reddy Kesavarapu
+              {NAME_WORDS.map(({ word, startIdx }) => (
+                <span key={word} className="inline-flex whitespace-nowrap">
+                  {word.split("").map((char, idx) => {
+                    const charIdx = startIdx + idx;
+                    const isLocked = charIdx < lockedCount;
+                    return (
+                      <span key={`${word}-${idx}`} className="relative inline-block">
+                        <span className="invisible">{char}</span>
+                        <span
+                          className={`absolute inset-0 flex items-center justify-center transition-colors duration-200 ${
+                            isLocked
+                              ? "text-transparent bg-clip-text bg-gradient-to-b from-cyan-300 via-sky-400 to-blue-500"
+                              : "font-mono text-[0.88em] text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.85)]"
+                          }`}
+                        >
+                          {matrixChars[charIdx] ?? char}
+                        </span>
+                      </span>
+                    );
+                  })}
+                </span>
+              ))}
             </motion.h1>
 
-            <motion.p variants={fadeUp} className="text-gray-400 mt-4 md:mt-6 text-base sm:text-lg md:text-xl">
-              B.Tech CSE @ IIIT Ranchi · Backend &amp; AI Systems · Full-Stack Development
-            </motion.p>
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              className="h-[3px] w-32 sm:w-44 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-transparent mx-auto lg:mx-0 mt-1 origin-left"
+            />
+
+            <motion.div variants={fadeUp} className="mt-4 md:mt-6 space-y-1.5 text-base sm:text-lg md:text-xl">
+              <p className="text-gray-400">
+                B.Tech CSE @ IIIT Ranchi
+              </p>
+              <p className="text-cyan-400 font-medium min-h-[1.75rem] flex items-center justify-center lg:justify-start">
+                <span>{typedRole}</span>
+                <motion.span
+                  animate={{ opacity: [1, 0, 1] }}
+                  transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+                  className="inline-block w-[2px] h-5 bg-cyan-400 ml-1"
+                />
+              </p>
+            </motion.div>
 
             <motion.div variants={fadeUp} className="mt-6 md:mt-8 flex gap-4 justify-center lg:justify-start">
               <a
@@ -123,7 +247,12 @@ export default function Hero({ data, onUpdate }) {
                 GitHub
               </a>
               <a
-                href="#contact"
+                href="/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                  history.replaceState(null, "", "/contact");
+                }}
                 className="bg-gradient-to-r from-emerald-500/20 to-teal-600/20 border border-emerald-500/30 px-6 py-3 rounded-full hover:from-emerald-500 hover:to-teal-600 hover:text-white transition-all duration-300 hover:scale-105 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.1)]"
               >
                 Contact Me
@@ -152,8 +281,8 @@ export default function Hero({ data, onUpdate }) {
                 />
                 <div className="absolute -inset-3 rounded-full border-2 border-white/5" />
 
-                <div className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72 xl:w-80 xl:h-80 rounded-full overflow-hidden border border-black/10 dark:border-white/20 backdrop-blur-xl bg-black/5 dark:bg-white/5 shadow-2xl flex items-center justify-center relative p-1">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/10 via-transparent to-blue-500/10 dark:from-cyan-500/20 dark:to-blue-500/20" />
+                <div className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72 xl:w-80 xl:h-80 rounded-full overflow-hidden border border-white/20 backdrop-blur-xl bg-white/5 shadow-2xl flex items-center justify-center relative p-1">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 via-transparent to-blue-500/20" />
                   <img
                     src={profileImg}
                     alt="Nithish Reddy"
@@ -161,7 +290,7 @@ export default function Hero({ data, onUpdate }) {
                   />
                 </div>
 
-                <div className="absolute inset-0 rounded-full bg-blue-500/20 dark:bg-blue-500/30 blur-2xl -z-10" />
+                <div className="absolute inset-0 rounded-full bg-blue-500/30 blur-2xl -z-10" />
               </motion.div>
 
               <motion.div
